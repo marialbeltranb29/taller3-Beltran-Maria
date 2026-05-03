@@ -1,0 +1,104 @@
+---
+title: "Herpetofauna del Caribe Colombiano - Análisis Exploratorio"
+subtitle: "Taller Semana 3 - Curso 20953"
+author: "María Luisa Beltrán Bilbao"
+date: "2026-05-06"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    theme: quartz
+editor: visual
+---
+
+## Introducción
+
+Este documento presenta un análisis exploratorio del dataset `herpetofauna_caribe_listo.csv`, el cual contiene registros de herpetofauna del Caribe colombiano. La base de datos incluye información taxonómica, geográfica, ecológica y morfométrica de los organismos registrados, como especie, nombre común, clase, orden, familia, departamento, municipio, localidad, ecosistema, coordenadas, fecha, número de individuos, longitud SVL, peso, sexo, estado UICN, endemismo, método de captura y observaciones.
+
+La herpetofauna está compuesta por **anfibios** y *reptiles*, organismos de importancia ecológica porque participan en redes tróficas, control biológico y procesos de equilibrio dentro de los ecosistemas. En total, el dataset contiene 60 registros y 21 columnas, lo que permite realizar una exploración inicial de los datos y reconocer patrones generales.
+
+En este análisis se revisarán cuatro variables principales:
+
+-   Clase taxonómica.
+-   Ecosistema.
+-   Longitud SVL en milímetros.
+-   Peso en gramos.
+
+El objetivo del documento es describir la estructura general del dataset, identificar patrones en los registros por ecosistema y analizar una variable morfométrica según la clase de los organismos.
+
+## Carga y exploración del dataset
+
+```{r}
+#| label: cargar-datos
+
+herp <- read.csv("datos/herpetofauna_caribe_listo.csv")
+
+dim(herp)
+
+head(herp)
+
+str(herp)
+```
+
+Al cargar el archivo en R se observa que el dataset se importó correctamente. La base de datos tiene 60 registros y 21 columnas. En los primeros registros aparecen especies como iguana, babilla, boa y basilisco. También se puede ver que el archivo incluye información sobre la clasificación de los organismos, el lugar donde fueron registrados, el ecosistema, la fecha, la cantidad de individuos y algunas medidas como la longitud SVL y el peso. Con esta revisión inicial se confirma que las variables necesarias para el análisis, como `clase`, `ecosistema`, `longitud_svl_mm` y `peso_g`, sí están en el dataset.
+
+## Registros por ecosistema
+
+```{r}
+#| label: grafico-ecosistema
+#| fig-cap: "Número de registros de herpetofauna por ecosistema en el Caribe colombiano. Fuente: dataset herpetofauna_caribe_listo.csv."
+
+barplot(
+  table(herp$ecosistema),
+  main = "Registros de herpetofauna por ecosistema",
+  xlab = "Ecosistema",
+  ylab = "Número de registros",
+  col = "pink",
+  las = 2
+)
+```
+
+El gráfico muestra que la mayor cantidad de registros de herpetofauna se encuentra en el bosque seco, seguido por el humedal. Esto puede relacionarse con que el bosque seco del Caribe colombiano ofrece diferentes microhábitats, como hojarasca, troncos, zonas abiertas, arbustos y refugios, que pueden ser utilizados por reptiles y algunos anfibios.
+
+Los humedales también presentan una alta cantidad de registros, lo cual tiene sentido desde el punto de vista biológico porque son ambientes con mayor disponibilidad de agua y humedad. Estas condiciones favorecen especialmente a los anfibios, ya que muchos dependen de ambientes húmedos para evitar la desecación y para procesos relacionados con su reproducción. También pueden favorecer a reptiles asociados a cuerpos de agua, como babillas o algunas serpientes.
+
+En cambio, ecosistemas como el área costera y el bosque ripario presentan menos registros. Esto puede deberse a que son ambientes más específicos o menos representados en el muestreo. En el caso del área costera, las condiciones de salinidad, exposición al sol y menor disponibilidad de refugios pueden limitar la presencia de algunas especies. El bosque ripario, aunque puede ser importante para la herpetofauna por estar asociado a cuerpos de agua, aparece con un solo registro, por lo que no se puede concluir que tenga baja importancia biológica; más bien podría indicar que fue poco muestreado dentro del dataset.
+
+## Longitud corporal por clase
+
+```{r}
+#| label: grafico-morfometrico
+#| fig-cap: "Comparación de la longitud SVL en milímetros entre anfibios y reptiles registrados en el Caribe colombiano. Fuente: dataset herpetofauna_caribe_listo.csv."
+
+boxplot(
+  longitud_svl_mm ~ clase,
+  data = herp,
+  main = "Longitud SVL por clase taxonómica",
+  xlab = "Clase",
+  ylab = "Longitud SVL (mm)",
+  col = "pink"
+)
+```
+
+El gráfico muestra diferencias en la longitud SVL entre las clases registradas. Los reptiles presentan, en general, valores de longitud más altos que los anfibios. Esto tiene sentido biológico porque dentro del grupo Reptilia se incluyen organismos de mayor tamaño corporal, como boas, iguanas, babillas y otros reptiles grandes. En cambio, los anfibios registrados suelen tener cuerpos más pequeños, como ocurre en muchas ranas y sapos.
+
+También se observa mayor variación en la longitud de los reptiles, lo que puede deberse a que este grupo incluye especies con tamaños corporales muy diferentes entre sí. Algunos reptiles pueden ser relativamente pequeños, mientras que otros alcanzan longitudes mucho mayores. En los anfibios, la variación parece menor, lo que indica que los individuos registrados tienen tamaños más parecidos dentro del dataset.
+
+::: callout-warning
+Una limitación de este análisis es que el número de registros no es igual para anfibios y reptiles. Por eso, las diferencias observadas en la longitud SVL pueden estar influenciadas por la cantidad de datos disponibles para cada clase y por las especies incluidas en el muestreo.
+:::
+
+## Reflexiones
+
+**1. ¿Qué ventaja tiene un documento Quarto frente a un script `.R` simple para comunicar resultados biológicos?**
+
+Un documento Quarto tiene la ventaja de que permite unir en un mismo archivo el texto, el código, las tablas y los gráficos. Para comunicar resultados biológicos esto es útil porque no solo se muestra el resultado final, sino también cómo se obtuvo. En cambio, un script `.R` simple sirve más para ejecutar código, pero no permite explicar con tanto orden el contexto, la interpretación y las conclusiones del análisis. Por eso, Quarto ayuda a presentar el trabajo de una forma más completa y fácil de revisar.
+
+**2. Si actualizaras los datos añadiendo registros de 2024, ¿qué pasos tendría que seguir alguien para reproducir tu análisis?**
+
+Si se actualizaran los datos añadiendo registros de 2024, primero sería necesario guardar el nuevo archivo en la misma carpeta `datos` y revisar que conserve los mismos nombres de columnas, como `clase`, `ecosistema`, `longitud_svl_mm` y `peso_g`. Después se tendría que volver a ejecutar el documento desde el inicio para cargar nuevamente la base de datos y actualizar las dimensiones, los primeros registros, la estructura y los gráficos. También sería importante revisar si los nuevos registros cambian los patrones observados, por ejemplo, si aumenta la cantidad de datos en algún ecosistema o si aparecen especies nuevas.
+
+**3. ¿Qué significa que un repositorio sea público en GitHub? ¿Qué implicaciones tiene para la ciencia abierta?**
+
+Que un repositorio sea público en GitHub significa que otras personas pueden ver los archivos del proyecto, incluyendo el código, los datos y el documento Quarto. Esto es importante para la ciencia abierta porque permite que otros revisen el análisis, entiendan cómo se hicieron los resultados y puedan reproducirlo o mejorarlo. También implica una responsabilidad, porque lo que se sube debe estar organizado y no debería incluir información privada o datos que no se puedan compartir.
